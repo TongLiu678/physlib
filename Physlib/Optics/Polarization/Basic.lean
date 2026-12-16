@@ -34,6 +34,8 @@ intensity scaling.
 - `Optics.StokesVector.instModuleNNReal` : Nonnegative intensity scaling cone structure.
 - `Optics.StokesVector.IsFullyPolarized` : Pure polarization boundary predicate.
 - `Optics.StokesVector.IsUnpolarized` : Zero-polarization axis predicate.
+- `Optics.StokesVector.IsOrthogonal` : Minkowski orthogonality of two Stokes vectors.
+- `Optics.StokesVector.IsOrthogonal.isUnpolarized_add` : Orthogonal equal-intensity sum.
 - `Optics.StokesVector.degreeOfPolarization` : Degree of polarization with `0 ≤ DoP ≤ 1`.
 
 ## iii. Table of contents
@@ -228,6 +230,28 @@ lemma degreeOfPolarization_smul {a : ℝ≥0} (ha : 0 < a) (s : StokesVector) :
     (a • s).degreeOfPolarization = s.degreeOfPolarization := by
   simp [degreeOfPolarization, mul_pow, ← mul_add, mul_div_mul_left, ha.ne']
 
+/-- Two Stokes vectors are orthogonal when their Minkowski inner product vanishes. -/
+def IsOrthogonal (u v : StokesVector) : Prop :=
+  u.s0 * v.s0 + u.s1 * v.s1 + u.s2 * v.s2 + u.s3 * v.s3 = 0
+
+/-- Orthogonality of Stokes vectors is symmetric. -/
+lemma IsOrthogonal.symm {u v : StokesVector} (h : IsOrthogonal u v) : IsOrthogonal v u := by
+  simpa only [IsOrthogonal, mul_comm] using h
+
+/-- Adding two orthogonal Stokes vectors of equal intensity yields an unpolarized beam. -/
+lemma IsOrthogonal.isUnpolarized_add {u v : StokesVector} (h : IsOrthogonal u v)
+    (hs0 : u.s0 = v.s0) : IsUnpolarized (u + v) := by
+  have hsum : (u + v).s1 ^ 2 + (u + v).s2 ^ 2 + (u + v).s3 ^ 2 ≤ 0 := by
+    rw [IsOrthogonal] at h
+    simp only [add_s1, add_s2, add_s3]
+    have hu := u.stokes_ineq
+    rw [hs0] at h hu
+    ring_nf at h ⊢
+    linarith [hu, v.stokes_ineq]
+  refine ⟨?_, ?_, ?_⟩
+  all_goals exact sq_eq_zero_iff.mp (by
+    linarith [sq_nonneg (u + v).s1, sq_nonneg (u + v).s2, sq_nonneg (u + v).s3])
+
 /-!
 
 ## D. Canonical Stokes states
@@ -288,6 +312,21 @@ lemma isFullyPolarized_leftCircular : IsFullyPolarized leftCircular := by
 /-- `unpolarized` satisfies the `IsUnpolarized` predicate. -/
 lemma isUnpolarized_unpolarized : IsUnpolarized unpolarized :=
   ⟨rfl, rfl, rfl⟩
+
+/-- `horizontal` and `vertical` are orthogonal Stokes vectors. -/
+lemma isOrthogonal_horizontal_vertical : IsOrthogonal horizontal vertical := by
+  simp only [IsOrthogonal, horizontal, vertical]
+  norm_num
+
+/-- `diagonal` and `antiDiagonal` are orthogonal Stokes vectors. -/
+lemma isOrthogonal_diagonal_antiDiagonal : IsOrthogonal diagonal antiDiagonal := by
+  simp only [IsOrthogonal, diagonal, antiDiagonal]
+  norm_num
+
+/-- `rightCircular` and `leftCircular` are orthogonal Stokes vectors. -/
+lemma isOrthogonal_rightCircular_leftCircular : IsOrthogonal rightCircular leftCircular := by
+  simp only [IsOrthogonal, rightCircular, leftCircular]
+  norm_num
 
 end StokesVector
 
