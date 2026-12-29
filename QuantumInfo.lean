@@ -87,4 +87,5 @@ public import QuantumInfo.States.Pure.BlochSphere
 public import QuantumInfo.States.Pure.Braket
 public import QuantumInfo.States.Pure.Jones
 public import QuantumInfo.States.Pure.Qubit
+public import QuantumInfo.States.Pure.SphericalExcess
 public import QuantumInfo.States.Pure.Stokes
